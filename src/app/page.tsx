@@ -4,6 +4,11 @@ import { useActionState } from "react";
 import { runMatch, type MatchResult } from "./actions";
 import styles from "./page.module.css";
 
+const KOOTA_LABELS: Record<string, string> = {
+  varna: "Varna", vashya: "Vashya", tara: "Tara", yoni: "Yoni",
+  graha_maitri: "Graha Maitri", gana: "Gana", bhakoot: "Bhakoot", nadi: "Nadi",
+};
+
 type Veto = { present?: boolean; description?: string; rajju_type?: string };
 type Vetoes = { has_veto?: boolean; vedha?: Veto; rajju?: Veto; veto_note?: string };
 type Narrative = {
@@ -68,8 +73,8 @@ export default function Home() {
             <table>
               <thead><tr><th>Koota</th><th>Score</th></tr></thead>
               <tbody>
-                {Object.entries(d.breakdown).map(([k, v]) => (
-                  <tr key={k}><td>{k}</td><td>{v}</td></tr>
+                {Object.entries(d.kootas ?? {}).map(([k, v]) => (
+                  <tr key={k}><td>{KOOTA_LABELS[k] ?? k}</td><td>{v}</td></tr>
                 ))}
               </tbody>
             </table>

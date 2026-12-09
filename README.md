@@ -14,7 +14,7 @@ cp .env.example .env.local   # paste a key from https://asterwise.com/dashboard 
 npm run dev                  # http://localhost:3000
 ```
 
-`npm run smoke` calls the same endpoint once from the command line and prints the score, the koota breakdown and whether the response carried Asterwise's signature header.
+`npm run smoke` calls the same endpoint once from the command line and prints the score, the points for each koota and whether the response carried Asterwise's signature header.
 
 ## How it works
 
@@ -29,7 +29,7 @@ Birthplaces are geocoded by the API, so a city name is enough. Leave the time bl
 | Field | Meaning |
 |---|---|
 | `total_score` | Guna Milan points out of 36 |
-| `breakdown` | Varna, Vashya, Tara, Yoni, Graha Maitri, Gana, Bhakoot, Nadi |
+| `kootas` | Points per koota, keyed by fixed id: `varna`, `vashya`, `tara`, `yoni`, `graha_maitri`, `gana`, `bhakoot`, `nadi` |
 | `classical_vetoes` | `has_veto`, `rajju` (with `rajju_type`), `vedha`, `veto_note` |
 | `doshas`, `dosha_cancellations` | Varna, Bhakoot and Nadi doshas and their cancellations |
 | `mangal_compatibility` | Manglik status of each person and the match status |
