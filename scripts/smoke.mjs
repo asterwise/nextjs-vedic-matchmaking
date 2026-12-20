@@ -12,6 +12,6 @@ const res = await matchmaking({ client, body: {
 }});
 if (res.error) { console.error("Request failed:", res.response?.status ?? "no response", JSON.stringify(res.error)); process.exit(1); }
 const d = res.data.data;
-console.log(`score ${d.total_score}/36 · ${d.compatibility_level} · veto: ${d.classical_vetoes?.has_veto ?? "n/a"}`);
+console.log(`score ${d.total_score}/36 · ${d.compatibility_level} · veto: ${d.classical_vetoes?.has_veto ?? "n/a"} · exception: ${d.classical_vetoes?.exception ?? "none"}`);
 console.log("kootas", d.kootas);
 console.log("signature header present:", Boolean(res.response?.headers.get("x-asterwise-signature")));

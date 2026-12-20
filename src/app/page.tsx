@@ -9,12 +9,24 @@ const KOOTA_LABELS: Record<string, string> = {
   graha_maitri: "Graha Maitri", gana: "Gana", bhakoot: "Bhakoot", nadi: "Nadi",
 };
 
-type Veto = { present?: boolean; description?: string; rajju_type?: string };
-type Vetoes = { has_veto?: boolean; vedha?: Veto; rajju?: Veto; veto_note?: string };
+type Veto = { present?: boolean; counted?: boolean; description?: string; rajju_type?: string };
+type Vetoes = { has_veto?: boolean; exception?: string | null; vedha?: Veto; rajju?: Veto; veto_note?: string };
+
+// Kalaprakasika (1917, p. 76): Rajju and Vedha are set aside when one of these holds.
+const EXCEPTION_WORDS: Record<string, string> = {
+  same_sign_lord: "both Moon signs have the same lord",
+  friendly_sign_lords: "the lords of the two Moon signs are friends",
+  opposite_signs: "the two Moon signs are opposite each other",
+};
+
+function checkNames(v: Vetoes, key: "present" | "counted"): string {
+  const names = [v.rajju?.[key] && `Rajju (${v.rajju?.rajju_type})`, v.vedha?.[key] && "Vedha"].filter(Boolean);
+  return names.join(" and ");
+}
 type Narrative = {
   overall?: string;
   strengths?: string[];
-  concerns?: { veto_type?: string; severity?: string; description?: string }[];
+  concerns?: (string | { veto_type?: string; severity?: string; description?: string })[];
   recommendation?: string;
 };
 
@@ -37,7 +49,7 @@ export default function Home() {
     <main className={styles.main}>
       <h1>Vedic matchmaking</h1>
       <p className={styles.lede}>
-        Ashtakoot Guna Milan out of 36, with Rajju and Vedha checked as classical vetoes, from the
+        Ashtakoot Guna Milan out of 36, with the Rajju and Vedha checks shown beside the score, from the
         Asterwise API. Birthplaces are geocoded server-side; leave the time blank for a sunrise chart.
       </p>
 
@@ -62,12 +74,15 @@ export default function Home() {
 
             {vetoes.has_veto ? (
               <p className={styles.veto}>
-                Classical veto present. {vetoes.rajju?.present && `Rajju (${vetoes.rajju.rajju_type}). `}
-                {vetoes.vedha?.present && "Vedha. "}
-                {vetoes.veto_note}
+                Counted against the match: {checkNames(vetoes, "counted")}. {vetoes.veto_note}
+              </p>
+            ) : vetoes.rajju?.present || vetoes.vedha?.present ? (
+              <p className={styles.clear}>
+                {checkNames(vetoes, "present")}: present, but not counted against the match
+                {vetoes.exception ? `, because ${EXCEPTION_WORDS[vetoes.exception] ?? vetoes.exception}.` : "."}
               </p>
             ) : (
-              <p className={styles.clear}>No Rajju or Vedha veto.</p>
+              <p className={styles.clear}>Rajju and Vedha both agree.</p>
             )}
 
             <table>
@@ -89,7 +104,7 @@ export default function Home() {
             {narrative.concerns?.length ? (
               <>
                 <h3>Concerns</h3>
-                <ul>{narrative.concerns.map((c, i) => <li key={i}>{c.description ?? c.veto_type}</li>)}</ul>
+                <ul>{narrative.concerns.map((c, i) => <li key={i}>{typeof c === "string" ? c : c.description ?? c.veto_type}</li>)}</ul>
               </>
             ) : null}
             {narrative.recommendation && <p><strong>{narrative.recommendation}</strong></p>}
